@@ -15,26 +15,39 @@ Long agent sessions silently burn 30–55% of their quota on uncompacted context
 
 ## 60-Second Install & Zero-Install Run
 
-### Option 1: Zero-Install Direct Run (pure Python 3.10+ stdlib)
+> **PyPI status:** The `agent-token-forensics` package name is uncontested on PyPI for the upcoming PyPI release (`pip install agent-token-forensics` / `pipx install agent-token-forensics` once published). Until then, use zero-install or install from source below.
+
+### Linux / macOS (`bash`)
 
 ```bash
+# Option 1: Zero-Install Direct Run (pure Python 3.10+ stdlib)
 git clone https://github.com/BlackBadHope/agent-token-forensics
 cd agent-token-forensics
 python3 agent_token_forensics_cli.py analyze ./transcripts --markdown
 python3 agent_token_forensics_cli.py analyze ./session.jsonl --json
-```
 
-### Option 2: Isolated CLI Install (`pipx` / `uvx` / `.venv`)
-
-```bash
-# Run ephemerally with uvx (or install globally in isolation with pipx)
+# Option 2: Isolated CLI Install (uvx / pipx / .venv — PEP 668 safe)
 uvx --from . agent-token-forensics analyze ./transcripts --markdown
 pipx install . && agent-token-forensics analyze ./transcripts --markdown
 
-# Or install into a clean local virtual environment (PEP 668 safe)
 python3 -m venv .venv
 .venv/bin/python -m pip install --no-deps .
 .venv/bin/agent-token-forensics analyze ./transcripts --markdown
+```
+
+### Windows (`pwsh 7`)
+
+```powershell
+# Option 1: Zero-Install Direct Run (pure Python 3.10+ stdlib)
+git clone https://github.com/BlackBadHope/agent-token-forensics
+Set-Location .\agent-token-forensics
+python agent_token_forensics_cli.py analyze .\transcripts --markdown
+python agent_token_forensics_cli.py analyze .\session.jsonl --json
+
+# Option 2: Isolated virtual environment (.venv) from source
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-deps .
+.\.venv\Scripts\agent-token-forensics.exe analyze .\transcripts --markdown
 ```
 
 ---
@@ -84,7 +97,7 @@ Remove-Item -Recurse -Force ".\agent-token-forensics" -ErrorAction SilentlyConti
 
 ## Full Production Suite, Bundles & Cloud Control Plane
 
-- **Cloud Control Plane (Hybrid SaaS):** [integrity-harness.pages.dev](https://integrity-harness.pages.dev) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
+- **Cloud Control Plane (Hybrid SaaS):** [integrity.subnet.zp.ua](https://integrity.subnet.zp.ua) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
 - **1-Click MCP Skills & Paid Packs (Agensi Storefront):** [agensi.io/r/BLACKHOPE](https://www.agensi.io/r/BLACKHOPE)
   - **Production Agent Reliability Suite ($35, Save 19%):** [Evidence-Budget Test & Monitor Gate + Zero-LLM Swarm Heartbeat & Orthogonal Consensus](https://www.agensi.io/bundles/production-agent-reliability-suite)
   - **Master All-Access Agent Governance Bundle ($79, Save 48% off $151):** [All 4 Paid Governance Packs (Evidence Gate + Swarm Consensus + Uroboros Ops-Route Audit + Cross-Host pwsh 7 / Linux Safety Suite)](https://www.agensi.io/bundles/master-all-access-agent-governance-bundle)
