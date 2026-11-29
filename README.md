@@ -13,19 +13,28 @@ Long agent sessions silently burn 30–55% of their quota on uncompacted context
 
 ---
 
-## 60-Second Install
+## 60-Second Install & Zero-Install Run
+
+### Option 1: Zero-Install Direct Run (pure Python 3.10+ stdlib)
 
 ```bash
 git clone https://github.com/BlackBadHope/agent-token-forensics
 cd agent-token-forensics
-python -m pip install --no-deps .
-agent-token-forensics analyze ./transcripts --markdown
+python3 agent_token_forensics_cli.py analyze ./transcripts --markdown
+python3 agent_token_forensics_cli.py analyze ./session.jsonl --json
 ```
 
-Or run directly with zero installation:
+### Option 2: Isolated CLI Install (`pipx` / `uvx` / `.venv`)
 
 ```bash
-python agent_token_forensics_cli.py analyze ./session.jsonl --json
+# Run ephemerally with uvx (or install globally in isolation with pipx)
+uvx --from . agent-token-forensics analyze ./transcripts --markdown
+pipx install . && agent-token-forensics analyze ./transcripts --markdown
+
+# Or install into a clean local virtual environment (PEP 668 safe)
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-deps .
+.venv/bin/agent-token-forensics analyze ./transcripts --markdown
 ```
 
 ---

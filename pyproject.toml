@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "agent-token-forensics"
 version = "0.1.0"
 description = "Read-only JSONL token & prompt-cache burn forensics for Claude Code, Codex CLI, Cursor, Gemini, and Antigravity."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "BlackBadHope"}]
 keywords = ["ai-agents", "llm-ops", "claude-code", "codex", "cursor", "tokens", "prompt-cache", "cost-optimization"]
@@ -15,15 +16,22 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: Microsoft :: Windows",
   "Operating System :: POSIX :: Linux",
   "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Software Development :: Quality Assurance",
 ]
+
+[project.urls]
+Homepage = "https://integrity.subnet.zp.ua"
+Repository = "https://github.com/BlackBadHope/agent-token-forensics"
+Issues = "https://github.com/BlackBadHope/agent-token-forensics/issues"
 
 [project.scripts]
 agent-token-forensics = "agent_token_forensics.cli:main"
