@@ -30,6 +30,49 @@ python agent_token_forensics_cli.py analyze ./session.jsonl --json
 
 ---
 
+## Troubleshooting & Clean Uninstall
+
+### 1. Ubuntu / Debian 24.04: `error: externally-managed-environment` (PEP 668)
+
+Modern Debian/Ubuntu blocks global `pip install` under PEP 668. Use either clean option (no `--break-system-packages` needed):
+
+```bash
+# Option A: Zero-install direct run (pure Python 3.10+ stdlib)
+python3 agent_token_forensics_cli.py analyze ./session.jsonl --markdown
+
+# Option B: Isolated virtual environment (zero external deps)
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-deps .
+.venv/bin/agent-token-forensics analyze ./transcripts --markdown
+```
+
+### 2. Empty Directories, Zero-Turn Files, and Corrupt JSONL Lines
+
+`agent-token-forensics` is strictly read-only and designed to survive messy real-world logs:
+
+- **Empty directory or no `.jsonl` files:** exits `0` with a clean zero-turn summary (`files_scanned: 0`, `turns: 0`) rather than crashing.
+- **Truncated, malformed, or non-UTF-8 JSONL lines:** invalid lines and non-usage metadata events are skipped safely (`errors="replace"`), while all valid turns in the same file are still analyzed.
+- **Non-existent path:** fails explicitly with exit `2` and an error message on `stderr`.
+- **No compaction recommendations shown:** your sessions stayed under `--compact-threshold` (default `80000` tokens); lower it (e.g. `--compact-threshold 40000`) for smaller context windows.
+
+### 3. Clean Uninstall / Reset-to-Zero
+
+`agent-token-forensics` creates **zero** hidden state directories, caches, or background daemons. To uninstall and reset to zero:
+
+```bash
+# Linux / macOS
+python3 -m pip uninstall -y agent-token-forensics 2>/dev/null || true
+rm -rf ./agent-token-forensics   # or remove your .venv directory
+```
+
+```powershell
+# Windows (PowerShell 7)
+python -m pip uninstall -y agent-token-forensics
+Remove-Item -Recurse -Force ".\agent-token-forensics" -ErrorAction SilentlyContinue
+```
+
+---
+
 ## Full Production Suite, Bundles & Cloud Control Plane
 
 - **Cloud Control Plane (Hybrid SaaS):** [integrity-harness.pages.dev](https://integrity-harness.pages.dev) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
