@@ -116,8 +116,9 @@ def _extract_tokens(usage: dict[str, Any]) -> tuple[int, int, int, int]:
     return in_tok, out_tok, cache_read, cache_write
 
 
-def parse_jsonl_file(path: Path) -> list[TurnRecord]:
+def parse_jsonl_file(path: Path, source_label: str | None = None) -> list[TurnRecord]:
     """Parse one JSONL transcript file read-only into normalized TurnRecord entries."""
+    label = source_label if source_label is not None else path.name
     turns: list[TurnRecord] = []
     idx = 0
     session_model = "unknown"
@@ -187,7 +188,7 @@ def parse_jsonl_file(path: Path) -> list[TurnRecord]:
                 pending_tools.clear()
             turns.append(
                 TurnRecord(
-                    source_file=path.name,
+                    source_file=label,
                     line_number=line_no,
                     turn_index=idx,
                     model=_extract_model(obj, default_model=session_model),
@@ -204,7 +205,7 @@ def parse_jsonl_file(path: Path) -> list[TurnRecord]:
         line_no, res_obj, (in_tok, out_tok, cache_read, cache_write) = fallback_result
         turns.append(
             TurnRecord(
-                source_file=path.name,
+                source_file=label,
                 line_number=line_no,
                 turn_index=1,
                 model=_extract_model(res_obj, default_model=session_model),
@@ -219,19 +220,57 @@ def parse_jsonl_file(path: Path) -> list[TurnRecord]:
     return turns
 
 
-def collect_jsonl_files(raw_paths: Iterable[str]) -> list[Path]:
-    """Resolve file and directory paths into a sorted deduplicated list of `.jsonl` files."""
-    found: set[Path] = set()
+def collect_jsonl_entries(raw_paths: Iterable[str]) -> list[tuple[Path, str]]:
+    """Resolve file/directory inputs into sorted deduplicated `(path, source_label)` pairs.
+
+    Directory scans key each file by its POSIX relative path from the scan root
+    (e.g. `run1/transcript.jsonl`), falling back to `path.name` only for single-file
+    inputs. Any remaining cross-root label collisions are disambiguated automatically.
+    """
+    entries: dict[Path, str] = {}
     for raw in raw_paths:
         target = Path(raw).expanduser().absolute()
         if not target.exists():
             raise FileNotFoundError(f"path does not exist: {target}")
         if target.is_file():
-            found.add(target)
+            entries.setdefault(target, target.name)
             continue
         for cur_root, dirs, files in os.walk(target):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
             for fname in sorted(files):
                 if fname.lower().endswith(".jsonl"):
-                    found.add(Path(cur_root) / fname)
-    return sorted(found)
+                    fpath = Path(cur_root) / fname
+                    rel = fpath.relative_to(target).as_posix()
+                    entries.setdefault(fpath, rel)
+
+    sorted_items = sorted(entries.items(), key=lambda item: item[0])
+    label_counts: dict[str, int] = {}
+    for _p, lbl in sorted_items:
+        label_counts[lbl] = label_counts.get(lbl, 0) + 1
+
+    if any(count > 1 for count in label_counts.values()):
+        colliding_paths = [p for p, lbl in sorted_items if label_counts[lbl] > 1]
+        try:
+            common = Path(os.path.commonpath([str(p.parent) for p in colliding_paths]))
+        except ValueError:
+            common = None
+        disambiguated: list[tuple[Path, str]] = []
+        for fpath, lbl in sorted_items:
+            final_lbl = lbl
+            if label_counts[lbl] > 1:
+                if common is not None:
+                    try:
+                        final_lbl = fpath.relative_to(common).as_posix()
+                    except ValueError:
+                        final_lbl = fpath.as_posix()
+                else:
+                    final_lbl = fpath.as_posix()
+            disambiguated.append((fpath, final_lbl))
+        return disambiguated
+
+    return sorted_items
+
+
+def collect_jsonl_files(raw_paths: Iterable[str]) -> list[Path]:
+    """Resolve file and directory paths into a sorted deduplicated list of `.jsonl` files."""
+    return [fpath for fpath, _label in collect_jsonl_entries(raw_paths)]

@@ -21,7 +21,7 @@ from agent_token_forensics.analyzer import (
     resolve_pricing,
 )
 from agent_token_forensics.cli import main
-from agent_token_forensics.parser import TurnRecord, collect_jsonl_files, parse_jsonl_file
+from agent_token_forensics.parser import TurnRecord, collect_jsonl_entries, collect_jsonl_files, parse_jsonl_file
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = REPO_ROOT / "agensi-skill"
@@ -289,6 +289,54 @@ class TestForensicsAnalyzer(unittest.TestCase):
             self.assertIn("claude-opus", rep["by_model"])
             self.assertIn("gemini-2.5-pro", rep["by_model"])
 
+    def test_subdir_same_basename_no_collision_and_no_false_cache_bust(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            (tmp / "a").mkdir()
+            (tmp / "b").mkdir()
+            # a/transcript.jsonl ends with a warm 96% cache-hit turn
+            fa = _write_jsonl(
+                tmp / "a" / "transcript.jsonl",
+                [{"model": "sonnet", "input_tokens": 2_000, "cache_read_tokens": 48_000, "output_tokens": 200}],
+            )
+            # b/transcript.jsonl begins with a cold 10% cache-hit turn (normal session start, NOT a bust!)
+            fb = _write_jsonl(
+                tmp / "b" / "transcript.jsonl",
+                [{"model": "sonnet", "input_tokens": 45_000, "cache_read_tokens": 5_000, "output_tokens": 200}],
+            )
+
+            # Directory scan uses normalized POSIX relative paths
+            entries = collect_jsonl_entries([str(tmp)])
+            self.assertEqual([lbl for _p, lbl in entries], ["a/transcript.jsonl", "b/transcript.jsonl"])
+
+            rep = analyze_files([str(tmp)])
+            self.assertEqual(rep["files_analyzed"], 2)
+            self.assertEqual(rep["turns"], 2)
+            self.assertEqual(rep["cache_bust_events"], [])
+
+            # Single-file input falls back cleanly to path.name
+            single_entries = collect_jsonl_entries([str(fa)])
+            self.assertEqual(single_entries, [(fa.absolute(), "transcript.jsonl")])
+
+            # Two explicit single-file args with colliding basenames also stay distinct
+            rep_pair = analyze_files([str(fa), str(fb)])
+            self.assertEqual(rep_pair["files_analyzed"], 2)
+            self.assertEqual(rep_pair["cache_bust_events"], [])
+
+            # Standalone Agensi skill script must also avoid basename collision & false busts
+            proc = subprocess.run(
+                [sys.executable, str(STANDALONE_SCRIPT), "analyze", str(tmp), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                shell=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            standalone_rep = json.loads(proc.stdout)
+            self.assertEqual(standalone_rep["files_analyzed"], 2)
+            self.assertEqual(standalone_rep["turns"], 2)
+            self.assertEqual(standalone_rep["cache_bust_events"], [])
+
     def test_custom_pricing_override(self) -> None:
         t = TurnRecord("a.jsonl", 1, 1, "custom-x", 1_000_000, 0, 0, 0)
         rep = analyze_turns([t], pricing={"custom-x": (10.0, 20.0, 1.0, 12.0)})
@@ -324,7 +372,7 @@ class TestAgensiStandaloneSkill(unittest.TestCase):
     def test_script_under_20kb_security_clean_and_zero_urls_in_skill_md(self) -> None:
         self.assertTrue(STANDALONE_SCRIPT.is_file())
         size = STANDALONE_SCRIPT.stat().st_size
-        self.assertLess(size, 20 * 1024, f"script exceeds 20 KB ({size} bytes)")
+        self.assertLess(size, 20_000, f"script exceeds 20,000 bytes ({size} bytes)")
         code = STANDALONE_SCRIPT.read_text(encoding="utf-8")
         for forbidden in ("shell=True", "os.system", "eval(", "exec(", "chmod 777", "urllib", "socket", "http.client"):
             self.assertNotIn(forbidden, code)

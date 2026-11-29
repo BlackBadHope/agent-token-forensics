@@ -112,7 +112,8 @@ def _parse_tokens(usage: dict[str, Any]) -> tuple[int, int, int, int]:
     return in_tok, out_tok, cr, cw
 
 
-def parse_file(path: Path) -> list[Turn]:
+def parse_file(path: Path, source_label: str | None = None) -> list[Turn]:
+    label = source_label if source_label is not None else path.name
     turns: list[Turn] = []
     idx = 0
     session_model = "unknown"
@@ -169,30 +170,58 @@ def parse_file(path: Path) -> list[Turn]:
             if pending_tools:
                 tools = (*pending_tools, *tools)
                 pending_tools.clear()
-            turns.append(Turn(path.name, lno, idx, _extract_model(obj, session_model), in_tok, out_tok, cr, cw, tools))
+            turns.append(Turn(label, lno, idx, _extract_model(obj, session_model), in_tok, out_tok, cr, cw, tools))
     if not turns and fallback_res is not None:
         lno, ro, (in_tok, out_tok, cr, cw) = fallback_res
         turns.append(
-            Turn(path.name, lno, 1, _extract_model(ro, session_model), in_tok, out_tok, cr, cw, tuple(pending_tools))
+            Turn(label, lno, 1, _extract_model(ro, session_model), in_tok, out_tok, cr, cw, tuple(pending_tools))
         )
     return turns
 
 
-def collect_files(paths: list[str]) -> list[Path]:
-    found: set[Path] = set()
+def collect_entries(paths: list[str]) -> list[tuple[Path, str]]:
+    entries: dict[Path, str] = {}
     for raw in paths:
         target = Path(raw).expanduser().absolute()
         if not target.exists():
             raise FileNotFoundError(f"path does not exist: {target}")
         if target.is_file():
-            found.add(target)
+            entries.setdefault(target, target.name)
             continue
         for root, dirs, files in os.walk(target):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
             for fname in sorted(files):
                 if fname.lower().endswith(".jsonl"):
-                    found.add(Path(root) / fname)
-    return sorted(found)
+                    fpath = Path(root) / fname
+                    entries.setdefault(fpath, fpath.relative_to(target).as_posix())
+    sorted_items = sorted(entries.items(), key=lambda item: item[0])
+    counts: dict[str, int] = {}
+    for _p, lbl in sorted_items:
+        counts[lbl] = counts.get(lbl, 0) + 1
+    if any(c > 1 for c in counts.values()):
+        colliding = [p for p, lbl in sorted_items if counts[lbl] > 1]
+        try:
+            common = Path(os.path.commonpath([str(p.parent) for p in colliding]))
+        except ValueError:
+            common = None
+        out: list[tuple[Path, str]] = []
+        for fpath, lbl in sorted_items:
+            final_lbl = lbl
+            if counts[lbl] > 1:
+                if common is not None:
+                    try:
+                        final_lbl = fpath.relative_to(common).as_posix()
+                    except ValueError:
+                        final_lbl = fpath.as_posix()
+                else:
+                    final_lbl = fpath.as_posix()
+            out.append((fpath, final_lbl))
+        return out
+    return sorted_items
+
+
+def collect_files(paths: list[str]) -> list[Path]:
+    return [fpath for fpath, _lbl in collect_entries(paths)]
 
 
 def turn_cost(t: Turn) -> float:
@@ -315,8 +344,8 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     try:
         turns: list[Turn] = []
-        for fpath in collect_files(args.paths):
-            turns.extend(parse_file(fpath))
+        for fpath, label in collect_entries(args.paths):
+            turns.extend(parse_file(fpath, source_label=label))
         rep = analyze(
             turns,
             compact_threshold=args.compact_threshold,

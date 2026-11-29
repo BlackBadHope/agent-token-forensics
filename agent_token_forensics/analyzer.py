@@ -6,7 +6,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
 
-from agent_token_forensics.parser import TurnRecord, collect_jsonl_files, parse_jsonl_file
+from agent_token_forensics.parser import TurnRecord, collect_jsonl_entries, parse_jsonl_file
 
 # Indicative USD per 1M tokens: (input, output, cache_read, cache_write)
 DEFAULT_PRICING_PER_M: dict[str, tuple[float, float, float, float]] = {
@@ -206,10 +206,10 @@ def analyze_files(
     loop_threshold: int = 3,
     pricing: dict[str, tuple[float, float, float, float]] | None = None,
 ) -> dict[str, Any]:
-    files = collect_jsonl_files(raw_paths)
+    entries = collect_jsonl_entries(raw_paths)
     all_turns: list[TurnRecord] = []
-    for fpath in files:
-        all_turns.extend(parse_jsonl_file(fpath))
+    for fpath, source_label in entries:
+        all_turns.extend(parse_jsonl_file(fpath, source_label=source_label))
     return analyze_turns(
         all_turns,
         compact_threshold=compact_threshold,
