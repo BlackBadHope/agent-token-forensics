@@ -1,0 +1,13 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+    additionalProperties: false
+  commandFunction: |-
+    (config) => ({
+      command: "python",
+      args: ["-m", "agent_token_forensics.mcp_server"],
+      env: {}
+    })
+  exampleConfig: {}

@@ -22,11 +22,19 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--loop-threshold", type=int, default=3)
     pa.add_argument("--json", action="store_true", help="Emit JSON output.")
     pa.add_argument("--markdown", action="store_true", help="Emit Markdown summary table.")
+    sub.add_parser(
+        "mcp-serve",
+        help="Run the strictly read-only MCP JSON-RPC 2.0 server over stdio.",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.cmd == "mcp-serve":
+        from agent_token_forensics.mcp_server import run_stdio
+
+        return run_stdio()
     try:
         report = analyze_files(
             args.paths,

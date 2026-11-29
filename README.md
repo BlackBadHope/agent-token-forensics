@@ -52,6 +52,51 @@ python -m venv .venv
 
 ---
 
+## MCP Server (stdio)
+
+`agent-token-forensics` ships a zero-dependency, **strictly read-only** MCP JSON-RPC 2.0 server over `stdio` (pure Python 3.10+ stdlib, zero writes, zero telemetry, zero network calls).
+
+**Exposed Read-Only Tools:**
+- `analyze_transcripts` — analyzes a JSONL transcript file or directory (`path`, optional `compact_threshold`, `post_compact_target`, `output_format`: `"json"` | `"markdown"`) and returns `cache_bust_events`, `compaction_inflection_points`, `retry_loops`, `top_tools_by_tokens`, and cost/savings summary.
+- `forensics_about` — returns version, supported transcript schemas (Claude Code/Anthropic, OpenAI/Codex/Cursor, Gemini `usageMetadata`, Antigravity), and zero-telemetry / read-only guarantees.
+
+**Run directly from a cloned repo or source install:**
+
+```bash
+python -m agent_token_forensics.mcp_server
+# or via the zero-install shim / installed CLI:
+python agent_token_forensics_cli.py mcp-serve
+agent-token-forensics mcp-serve
+```
+
+**Claude Code / Cursor / Antigravity MCP config (`mcpServers`):**
+
+```json
+{
+  "mcpServers": {
+    "agent-token-forensics": {
+      "command": "python",
+      "args": ["/path/to/agent-token-forensics/agent_token_forensics_cli.py", "mcp-serve"]
+    }
+  }
+}
+```
+
+Or if installed from source into your environment (or via `uvx --from git+https://github.com/BlackBadHope/agent-token-forensics`):
+
+```json
+{
+  "mcpServers": {
+    "agent-token-forensics": {
+      "command": "python",
+      "args": ["-m", "agent_token_forensics.mcp_server"]
+    }
+  }
+}
+```
+
+---
+
 ## Troubleshooting & Clean Uninstall
 
 ### 1. Ubuntu / Debian 24.04: `error: externally-managed-environment` (PEP 668)

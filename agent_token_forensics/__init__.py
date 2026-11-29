@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+__version__ = "0.1.0"
+
 from agent_token_forensics.analyzer import (
     DEFAULT_PRICING_PER_M,
     analyze_files,
@@ -15,6 +17,7 @@ from agent_token_forensics.parser import TurnRecord, collect_jsonl_files, parse_
 __all__ = [
     "DEFAULT_PRICING_PER_M",
     "TurnRecord",
+    "__version__",
     "analyze_files",
     "analyze_turns",
     "collect_jsonl_files",
