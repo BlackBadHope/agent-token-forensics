@@ -70,20 +70,20 @@ def _extract_tools(obj: dict[str, Any]) -> tuple[str, ...]:
     return tuple(names)
 
 
-def _extract_model(obj: dict[str, Any]) -> str:
-    for box in (obj, obj.get("message"), obj.get("response")):
+def _extract_model(obj: dict[str, Any], default_model: str = "unknown") -> str:
+    for box in (obj, obj.get("message"), obj.get("response"), obj.get("step_update"), obj.get("init")):
         if isinstance(box, dict):
             m = box.get("model") or box.get("modelVersion")
             if isinstance(m, str) and m.strip():
                 return m.strip()
-    return "unknown"
+    return default_model
 
 
 def _extract_usage(obj: dict[str, Any]) -> dict[str, Any]:
     for key in ("usage", "usageMetadata"):
         if isinstance(obj.get(key), dict):
             return obj[key]
-    for nest in ("message", "response", "payload"):
+    for nest in ("message", "response", "payload", "step_update"):
         sub = obj.get(nest)
         if isinstance(sub, dict):
             for key in ("usage", "usageMetadata"):
@@ -115,6 +115,9 @@ def _parse_tokens(usage: dict[str, Any]) -> tuple[int, int, int, int]:
 def parse_file(path: Path) -> list[Turn]:
     turns: list[Turn] = []
     idx = 0
+    session_model = "unknown"
+    pending_tools: list[str] = []
+    fallback_res: tuple[int, dict[str, Any], tuple[int, int, int, int]] | None = None
     with path.open("r", encoding="utf-8", errors="replace") as fh:
         for lno, raw in enumerate(fh, start=1):
             s = raw.strip()
@@ -126,13 +129,52 @@ def parse_file(path: Path) -> list[Turn]:
                 continue
             if not isinstance(obj, dict):
                 continue
+            ev = str(obj.get("event") or "").lower()
+            if ev == "init":
+                session_model = _extract_model(obj, session_model)
+                continue
+            su = obj.get("step_update")
+            if isinstance(su, dict) and su.get("step_type") == "tool":
+                if su.get("state") in {"DONE", "ERROR"}:
+                    tname = su.get("tool_name") or (su.get("tool_info") or {}).get("name")
+                    if isinstance(tname, str) and tname.strip():
+                        if turns:
+                            last = turns[-1]
+                            turns[-1] = Turn(
+                                last.source_file,
+                                last.line_number,
+                                last.turn_index,
+                                last.model,
+                                last.input_tokens,
+                                last.output_tokens,
+                                last.cache_read_tokens,
+                                last.cache_write_tokens,
+                                (*last.tools, tname.strip()),
+                            )
+                        else:
+                            pending_tools.append(tname.strip())
+                continue
+            if ev == "result" and isinstance(obj.get("result"), dict):
+                ru = obj["result"].get("usage")
+                if isinstance(ru, dict):
+                    toks = _parse_tokens(ru)
+                    if any(toks):
+                        fallback_res = (lno, obj["result"], toks)
+                continue
             in_tok, out_tok, cr, cw = _parse_tokens(_extract_usage(obj))
             if in_tok == 0 and out_tok == 0 and cr == 0 and cw == 0:
                 continue
             idx += 1
-            turns.append(
-                Turn(path.name, lno, idx, _extract_model(obj), in_tok, out_tok, cr, cw, _extract_tools(obj))
-            )
+            tools = _extract_tools(obj)
+            if pending_tools:
+                tools = (*pending_tools, *tools)
+                pending_tools.clear()
+            turns.append(Turn(path.name, lno, idx, _extract_model(obj, session_model), in_tok, out_tok, cr, cw, tools))
+    if not turns and fallback_res is not None:
+        lno, ro, (in_tok, out_tok, cr, cw) = fallback_res
+        turns.append(
+            Turn(path.name, lno, 1, _extract_model(ro, session_model), in_tok, out_tok, cr, cw, tuple(pending_tools))
+        )
     return turns
 
 

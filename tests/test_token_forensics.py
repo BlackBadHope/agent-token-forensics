@@ -351,6 +351,78 @@ class TestAgensiStandaloneSkill(unittest.TestCase):
             self.assertEqual(out["turns"], 2)
             self.assertGreater(out["estimated_compaction_savings_pct"], 30.0)
 
+    def test_agy_stream_json_step_update_and_retry_loop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [
+                {"event": "init", "init": {"model": "gemini-3.8-flash-medium"}},
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_type": "agent_response",
+                        "state": "DONE",
+                        "usage": {"input_tokens": 3000, "output_tokens": 200, "cache_read_tokens": 12000},
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {"step_type": "tool", "state": "DONE", "tool_name": "read_file"},
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_type": "agent_response",
+                        "state": "DONE",
+                        "usage": {"input_tokens": 2000, "output_tokens": 150, "cache_read_tokens": 14000},
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {"step_type": "tool", "state": "DONE", "tool_name": "read_file"},
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {
+                        "step_type": "agent_response",
+                        "state": "DONE",
+                        "usage": {"input_tokens": 2500, "output_tokens": 180, "cache_read_tokens": 16000},
+                    },
+                },
+                {
+                    "event": "step_update",
+                    "step_update": {"step_type": "tool", "state": "ERROR", "tool_name": "read_file"},
+                },
+                {
+                    "event": "result",
+                    "result": {
+                        "status": "SUCCESS",
+                        "usage": {"input_tokens": 7500, "output_tokens": 530, "cache_read_tokens": 42000},
+                    },
+                },
+            ]
+            p = _write_jsonl(Path(tmp) / "agy_stream.jsonl", rows)
+            from agent_token_forensics.analyzer import analyze_files
+
+            rep = analyze_files([str(p)])
+            self.assertEqual(rep["turns"], 3)
+            self.assertIn("gemini-3.8-flash-medium", rep["by_model"])
+            self.assertEqual(rep["uncached_input_tokens"], 7500)
+            self.assertEqual(rep["cache_read_tokens"], 42000)
+            self.assertEqual(len(rep["retry_loops"]), 1)
+            self.assertEqual(rep["retry_loops"][0]["tools"], ["read_file"])
+
+            r = subprocess.run(
+                [sys.executable, str(STANDALONE_SCRIPT), "analyze", str(p), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                shell=False,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            out = json.loads(r.stdout)
+            self.assertEqual(out["turns"], 3)
+            self.assertEqual(out["cache_read_tokens"], 42000)
+            self.assertEqual(len(out["retry_loops"]), 1)
+
     def test_standalone_script_markdown_text_and_error_modes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             p = _write_jsonl(Path(tmp) / "run.jsonl", [{"model": "sonnet", "input_tokens": 500, "output_tokens": 50}])

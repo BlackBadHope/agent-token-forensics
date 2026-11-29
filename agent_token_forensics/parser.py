@@ -65,13 +65,13 @@ def _extract_tools(obj: dict[str, Any]) -> tuple[str, ...]:
     return tuple(names)
 
 
-def _extract_model(obj: dict[str, Any]) -> str:
-    for container in (obj, obj.get("message"), obj.get("response")):
+def _extract_model(obj: dict[str, Any], default_model: str = "unknown") -> str:
+    for container in (obj, obj.get("message"), obj.get("response"), obj.get("step_update"), obj.get("init")):
         if isinstance(container, dict):
             m = container.get("model") or container.get("modelVersion")
             if isinstance(m, str) and m.strip():
                 return m.strip()
-    return "unknown"
+    return default_model
 
 
 def _extract_usage_dict(obj: dict[str, Any]) -> dict[str, Any]:
@@ -79,7 +79,7 @@ def _extract_usage_dict(obj: dict[str, Any]) -> dict[str, Any]:
         val = obj.get(key)
         if isinstance(val, dict):
             return val
-    for nested_key in ("message", "response", "payload"):
+    for nested_key in ("message", "response", "payload", "step_update"):
         nested = obj.get(nested_key)
         if isinstance(nested, dict):
             for key in ("usage", "usageMetadata"):
@@ -120,6 +120,10 @@ def parse_jsonl_file(path: Path) -> list[TurnRecord]:
     """Parse one JSONL transcript file read-only into normalized TurnRecord entries."""
     turns: list[TurnRecord] = []
     idx = 0
+    session_model = "unknown"
+    pending_tools: list[str] = []
+    fallback_result: tuple[int, dict[str, Any], tuple[int, int, int, int]] | None = None
+
     with path.open("r", encoding="utf-8", errors="replace") as handle:
         for line_no, raw in enumerate(handle, start=1):
             stripped = raw.strip()
@@ -131,27 +135,87 @@ def parse_jsonl_file(path: Path) -> list[TurnRecord]:
                 continue
             if not isinstance(obj, dict):
                 continue
+
+            ev = str(obj.get("event") or "").lower()
+            if ev == "init":
+                session_model = _extract_model(obj, default_model=session_model)
+                continue
+
+            # Antigravity CLI `agy --output-format stream-json`: tool events arrive as step_update(step_type="tool")
+            su = obj.get("step_update")
+            if isinstance(su, dict) and su.get("step_type") == "tool":
+                if su.get("state") in {"DONE", "ERROR"}:
+                    tname = su.get("tool_name") or (su.get("tool_info") or {}).get("name")
+                    if isinstance(tname, str) and tname.strip():
+                        if turns:
+                            last = turns[-1]
+                            turns[-1] = TurnRecord(
+                                source_file=last.source_file,
+                                line_number=last.line_number,
+                                turn_index=last.turn_index,
+                                model=last.model,
+                                input_tokens=last.input_tokens,
+                                output_tokens=last.output_tokens,
+                                cache_read_tokens=last.cache_read_tokens,
+                                cache_write_tokens=last.cache_write_tokens,
+                                tools=(*last.tools, tname.strip()),
+                                is_error=last.is_error or su.get("state") == "ERROR",
+                            )
+                        else:
+                            pending_tools.append(tname.strip())
+                continue
+
+            # Avoid double-counting aggregate `result` summary when per-step usage already exists
+            if ev == "result" and isinstance(obj.get("result"), dict):
+                res_usage = obj["result"].get("usage")
+                if isinstance(res_usage, dict):
+                    toks = _extract_tokens(res_usage)
+                    if any(toks):
+                        fallback_result = (line_no, obj["result"], toks)
+                continue
+
             usage = _extract_usage_dict(obj)
             in_tok, out_tok, cache_read, cache_write = _extract_tokens(usage)
             if in_tok == 0 and out_tok == 0 and cache_read == 0 and cache_write == 0:
                 continue
             idx += 1
-            status = str(obj.get("status") or "").upper()
+            status = str(obj.get("status") or (su.get("state") if isinstance(su, dict) else "") or "").upper()
             is_err = bool(obj.get("error") or status == "ERROR")
+            tools = _extract_tools(obj)
+            if pending_tools:
+                tools = (*pending_tools, *tools)
+                pending_tools.clear()
             turns.append(
                 TurnRecord(
                     source_file=path.name,
                     line_number=line_no,
                     turn_index=idx,
-                    model=_extract_model(obj),
+                    model=_extract_model(obj, default_model=session_model),
                     input_tokens=in_tok,
                     output_tokens=out_tok,
                     cache_read_tokens=cache_read,
                     cache_write_tokens=cache_write,
-                    tools=_extract_tools(obj),
+                    tools=tools,
                     is_error=is_err,
                 )
             )
+
+    if not turns and fallback_result is not None:
+        line_no, res_obj, (in_tok, out_tok, cache_read, cache_write) = fallback_result
+        turns.append(
+            TurnRecord(
+                source_file=path.name,
+                line_number=line_no,
+                turn_index=1,
+                model=_extract_model(res_obj, default_model=session_model),
+                input_tokens=in_tok,
+                output_tokens=out_tok,
+                cache_read_tokens=cache_read,
+                cache_write_tokens=cache_write,
+                tools=tuple(pending_tools),
+                is_error=str(res_obj.get("status") or "").upper() == "ERROR",
+            )
+        )
     return turns
 
 
