@@ -30,10 +30,13 @@ python agent_token_forensics_cli.py analyze ./session.jsonl --json
 
 ---
 
-## Companion Tools
+## Full Production Suite, Bundles & Cloud Control Plane
 
-- **1-click MCP Skills & Paid Reliability Packs:** [Agensi Creator Storefront (BadBlackHope)](https://www.agensi.io/r/BLACKHOPE)
-- **OS Process-Tree Killswitch:** [BlackBadHope/agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)
+- **Cloud Control Plane (Hybrid SaaS):** [integrity-harness.pages.dev](https://integrity-harness.pages.dev) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
+- **1-Click MCP Skills & Paid Packs (Agensi Storefront):** [agensi.io/r/BLACKHOPE](https://www.agensi.io/r/BLACKHOPE)
+  - **Production Agent Reliability Suite ($35, Save 19%):** [Evidence-Budget Test & Monitor Gate + Zero-LLM Swarm Heartbeat & Orthogonal Consensus](https://www.agensi.io/bundles/production-agent-reliability-suite)
+  - **Master All-Access Agent Governance Bundle ($79, Save 23%):** [Evidence Gate + Swarm Consensus + Uroboros Ops-Route Anti-Glass-Cage Audit Kit](https://www.agensi.io/bundles/master-all-access-agent-governance-bundle)
+- **Free OS Process-Tree Killswitch:** [BlackBadHope/agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)
 
 ## Development & Verification
 
