@@ -1,6 +1,7 @@
 # agent-token-forensics
 
 [![CI](https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/agent-token-forensics.svg)](https://pypi.org/project/agent-token-forensics/)
 
 **Read-only JSONL token, prompt-cache, compaction-point, and retry-loop forensics for autonomous AI coding agents** (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity).
 
@@ -13,41 +14,34 @@ Long agent sessions silently burn 30–55% of their quota on uncompacted context
 
 ---
 
-## 60-Second Install & Zero-Install Run
-
-> **PyPI status:** The `agent-token-forensics` package name is uncontested on PyPI for the upcoming PyPI release (`pip install agent-token-forensics` / `pipx install agent-token-forensics` once published). Until then, use zero-install or install from source below.
+## 10-Second Install & Zero-Install Run (Live on PyPI)
 
 ### Linux / macOS (`bash`)
 
 ```bash
-# Option 1: Zero-Install Direct Run (pure Python 3.10+ stdlib)
-git clone https://github.com/BlackBadHope/agent-token-forensics
-cd agent-token-forensics
-python3 agent_token_forensics_cli.py analyze ./transcripts --markdown
-python3 agent_token_forensics_cli.py analyze ./session.jsonl --json
+# Option 1: Zero-Install Ephemeral Run via uvx (recommended)
+uvx agent-token-forensics analyze ./transcripts --markdown
 
-# Option 2: Isolated CLI Install (uvx / pipx / .venv — PEP 668 safe)
-uvx --from . agent-token-forensics analyze ./transcripts --markdown
-pipx install . && agent-token-forensics analyze ./transcripts --markdown
+# Option 2: Isolated CLI Install via pipx (PEP 668 safe)
+pipx install agent-token-forensics
+agent-token-forensics analyze ./transcripts --markdown
+agent-token-forensics analyze ./session.jsonl --json
 
+# Option 3: Isolated .venv
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-deps .
+.venv/bin/python -m pip install agent-token-forensics
 .venv/bin/agent-token-forensics analyze ./transcripts --markdown
 ```
 
 ### Windows (`pwsh 7`)
 
 ```powershell
-# Option 1: Zero-Install Direct Run (pure Python 3.10+ stdlib)
-git clone https://github.com/BlackBadHope/agent-token-forensics
-Set-Location .\agent-token-forensics
-python agent_token_forensics_cli.py analyze .\transcripts --markdown
-python agent_token_forensics_cli.py analyze .\session.jsonl --json
+# Option 1: Zero-Install Ephemeral Run via uvx
+uvx agent-token-forensics analyze .\transcripts --markdown
 
-# Option 2: Isolated virtual environment (.venv) from source
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-deps .
-.\.venv\Scripts\agent-token-forensics.exe analyze .\transcripts --markdown
+# Option 2: Isolated CLI Install via pipx or .venv
+pipx install agent-token-forensics
+agent-token-forensics analyze .\transcripts --markdown
 ```
 
 ---
