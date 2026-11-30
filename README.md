@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/agent-token-forensics.svg)](https://pypi.org/project/agent-token-forensics/)
+[![Glama MCP Server](https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics/badge)](https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics)
 
 **Read-only JSONL token, prompt-cache, compaction-point, and retry-loop forensics for autonomous AI coding agents** (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity).
 
