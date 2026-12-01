@@ -21,7 +21,12 @@
 </p>
 
 <p align="center">
+  <b>Browser auditor (100% offline JS, 0 bytes uploaded):</b> <a href="https://integrityharness.dev/token-audit">integrityharness.dev/token-audit</a>
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick Start</a> ·
+  <a href="#real-session-trace">Real Trace</a> ·
   <a href="#live-demo">Live Demo</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#cli-reference">CLI &amp; Flags</a> ·
@@ -32,10 +37,10 @@
 
 ---
 
-Long autonomous coding sessions silently burn **30–55% of their quota** on uncompacted context tails, broken prompt caches, and identical tool-retry loops. `agent-token-forensics` scans your local JSONL transcripts **strictly read-only** using pure Python 3.10+ stdlib (**zero dependencies, zero network calls, zero disk writes**) and pinpoints the exact turns draining your budget.
+I built `agent-token-forensics` after watching my own long coding-agent sessions report **97%+ prompt-cache hit rates** while still burning most of the budget on uncompacted context tails (`>80k` tokens), idle cache-TTL cliffs, and identical tool-retry loops. It scans local JSONL transcripts **strictly read-only** using pure Python 3.10+ stdlib (**zero runtime dependencies, zero network calls, zero disk writes**).
 
 > [!NOTE]
-> **Zero-arg UX:** Run `agent-token-forensics analyze` with no path to auto-discover recent local transcripts (`~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`), or run `agent-token-forensics analyze --demo` to preview the built-in sample transcript immediately.
+> **Zero-arg UX:** Run `agent-token-forensics analyze` with no path to auto-discover recent local transcripts (`~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`), run `agent-token-forensics analyze --demo` to preview sample output, or drop a `.jsonl` into the [100% offline browser auditor](https://integrityharness.dev/token-audit) (0 bytes uploaded).
 
 ---
 
@@ -77,6 +82,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install agent-token-forensics
 .\.venv\Scripts\agent-token-forensics.exe analyze .\transcripts --markdown
 ```
+
+---
+
+## Real Session Trace
+
+Output on a real sanitized 232-turn coding session from my own ops repo (`40.08M` total context tokens, `352.7k` peak context): **97.4% apparent cache hit vs 10.9% effective hit** (`$12.06` recoverable out of `$16.01` estimated spend across 2 cache busts, 6 retry loops, and 221 turns riding above `80k` tokens):
+
+<p align="center">
+  <img src="docs/assets/real-session-audit.png" alt="Real 232-turn session audit showing 97.4% apparent vs 10.9% effective cache hit rate and $12.06 recoverable waste" width="100%">
+</p>
 
 ---
 
@@ -231,12 +246,10 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ---
 
-## Full Production Suite & Bundles
+## Browser Auditor &amp; Related Tools
 
-- **Cloud Control Plane (Hybrid SaaS):** [integrityharness.dev](https://integrityharness.dev) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
-- **1-Click MCP Skills & Paid Packs (Agensi Storefront):** [agensi.io/r/BLACKHOPE](https://www.agensi.io/r/BLACKHOPE)
-  - **Production Agent Reliability Suite ($35, Save 19%):** [Evidence-Budget Test & Monitor Gate + Zero-LLM Swarm Heartbeat & Orthogonal Consensus](https://www.agensi.io/bundles/production-agent-reliability-suite)
-  - **Master All-Access Agent Governance Bundle ($79, Save 48% off $151):** [All 4 Paid Governance Packs (Evidence Gate + Swarm Consensus + Uroboros Ops-Route Audit + Cross-Host pwsh 7 / Linux Safety Suite)](https://www.agensi.io/bundles/master-all-access-agent-governance-bundle)
+- **Zero-Upload Browser Auditor:** [integrityharness.dev/token-audit](https://integrityharness.dev/token-audit) (same deterministic detector math running 100% client-side in JS; free forever).
+- **Optional Cloud Control Plane:** [integrityharness.dev](https://integrityharness.dev) (if you need multi-host killswitch toggles or team alerts across machines; this CLI and MCP server remain MIT/free forever).
 
 ---
 
