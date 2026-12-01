@@ -137,7 +137,7 @@ Remove-Item -Recurse -Force ".\agent-token-forensics" -ErrorAction SilentlyConti
 
 ## Full Production Suite, Bundles & Cloud Control Plane
 
-- **Cloud Control Plane (Hybrid SaaS):** [integrity.subnet.zp.ua](https://integrity.subnet.zp.ua) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
+- **Cloud Control Plane (Hybrid SaaS):** [integrityharness.dev](https://integrityharness.dev) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
 - **1-Click MCP Skills & Paid Packs (Agensi Storefront):** [agensi.io/r/BLACKHOPE](https://www.agensi.io/r/BLACKHOPE)
   - **Production Agent Reliability Suite ($35, Save 19%):** [Evidence-Budget Test & Monitor Gate + Zero-LLM Swarm Heartbeat & Orthogonal Consensus](https://www.agensi.io/bundles/production-agent-reliability-suite)
   - **Master All-Access Agent Governance Bundle ($79, Save 48% off $151):** [All 4 Paid Governance Packs (Evidence Gate + Swarm Consensus + Uroboros Ops-Route Audit + Cross-Host pwsh 7 / Linux Safety Suite)](https://www.agensi.io/bundles/master-all-access-agent-governance-bundle)
