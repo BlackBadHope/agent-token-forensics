@@ -1,9 +1,9 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-    <img src="docs/assets/banner-light.svg" alt="agent-token-forensics — Integrity Harness" width="100%">
-  </picture>
+  <img src="docs/assets/hero.jpg" alt="agent-token-forensics" width="100%">
 </p>
+
+<h1 align="center">agent-token-forensics</h1>
+<p align="center"><b>Read-only offline JSONL forensics pinpointing prompt-cache bust cliffs, compaction inflection points &amp; retry loops.</b></p>
 
 <p align="center">
   <a href="https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml"><img src="https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
