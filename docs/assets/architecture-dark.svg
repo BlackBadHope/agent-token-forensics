@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-label="agent-token-forensics Architecture">
+  <title>agent-token-forensics Architecture</title>
+  <desc>Read-only local JSONL discovery to offline forensics analyzer to terminal, JSON, Markdown, and stdio MCP outputs with zero network calls.</desc>
+  <defs>
+    <linearGradient id="hero-arch-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D13"/>
+      <stop offset="55%" stop-color="#0D1726"/>
+      <stop offset="100%" stop-color="#0A201B"/>
+    </linearGradient>
+    <radialGradient id="glow-arch-dark" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2DD4A8" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2DD4A8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots-arch-dark" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#1E293B" opacity="0.65"/>
+    </pattern>
+    <marker id="arrow-arch-dark" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrow-mint-arch-dark" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2DD4A8"/>
+    </marker>
+  </defs>
+  <rect x="0.6" y="0.6" width="1278.8" height="438.8" rx="18"
+        fill="url(#hero-arch-dark)" stroke="#263042" stroke-width="1.2"/>
+  <rect x="1.5" y="1.5" width="1277.0" height="437.0" rx="17"
+        fill="url(#dots-arch-dark)"/>
+  <!-- Header -->
+  <text x="42" y="46" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
+        letter-spacing="1.4" fill="#2DD4A8">STRICTLY READ-ONLY OFFLINE PIPELINE · 0 NETWORK CALLS · 0 DISK WRITES</text>
+  <text x="42" y="74" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="23" font-weight="800"
+        fill="#F8FAFC">How agent-token-forensics Audits Local Transcripts</text>
+
+  <!-- Stage 1: Discovery -->
+  <g transform="translate(42, 102)">
+    <rect x="0" y="0" width="320" height="278" rx="14"
+          fill="#10141C" stroke="#323E52" stroke-width="1.3"/>
+    <rect x="0" y="0" width="320" height="38" rx="14" fill="#0D2621"/>
+    <rect x="0" y="24" width="320" height="14" fill="#0D2621"/>
+    <line x1="0" y1="38" x2="320" y2="38" stroke="#1F5C4D" stroke-width="1"/>
+    <text x="18" y="24" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
+          letter-spacing="1" fill="#2DD4A8">1 · READ-ONLY JSONL DISCOVERY</text>
+
+    <g transform="translate(18, 56)">
+      <rect x="0" y="0" width="284" height="44" rx="8" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <text x="14" y="19" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E6EDF5">~/.claude/</text>
+      <text x="14" y="35" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">Anthropic usage &amp; cache_read_input_tokens</text>
+    </g>
+    <g transform="translate(18, 108)">
+      <rect x="0" y="0" width="284" height="44" rx="8" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <text x="14" y="19" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E6EDF5">~/.codex/ · ~/.cursor/</text>
+      <text x="14" y="35" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">OpenAI prompt_tokens &amp; cached_tokens</text>
+    </g>
+    <g transform="translate(18, 160)">
+      <rect x="0" y="0" width="284" height="44" rx="8" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <text x="14" y="19" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E6EDF5">~/.gemini/ · Antigravity</text>
+      <text x="14" y="35" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">Gemini usageMetadata &amp; flat JSONL logs</text>
+    </g>
+    <g transform="translate(18, 216)">
+      <rect x="0" y="0" width="284" height="44" rx="8" fill="#111A24" stroke="#263548" stroke-width="1"/>
+      <text x="14" y="19" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#2DD4A8">Safe stream parser (errors="replace")</text>
+      <text x="14" y="35" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">Survives truncated or malformed lines</text>
+    </g>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="364" y1="241" x2="416" y2="241" stroke="#38BDF8" stroke-width="2.2"
+        marker-end="url(#arrow-arch-dark)"/>
+
+  <!-- Stage 2: Offline Analyzer -->
+  <g transform="translate(426, 102)">
+    <rect x="0" y="0" width="428" height="278" rx="14"
+          fill="#10141C" stroke="#2DD4A8" stroke-width="1.5"/>
+    <rect x="0" y="0" width="428" height="38" rx="14" fill="#0D2621"/>
+    <rect x="0" y="24" width="428" height="14" fill="#0D2621"/>
+    <line x1="0" y1="38" x2="428" y2="38" stroke="#1F5C4D" stroke-width="1"/>
+    <text x="18" y="24" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
+          letter-spacing="1" fill="#2DD4A8">2 · OFFLINE FORENSICS ENGINE (STDLIB)</text>
+
+    <g transform="translate(18, 56)">
+      <rect x="0" y="0" width="392" height="62" rx="10" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <circle cx="18" cy="22" r="5" fill="#F87171"/>
+      <text x="32" y="26" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Cache-Bust Cliff Detector</text>
+      <text x="32" y="47" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">Warm hit ratio &gt;= 70% collapses to &lt; 30%</text>
+    </g>
+
+    <g transform="translate(18, 128)">
+      <rect x="0" y="0" width="392" height="62" rx="10" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <circle cx="18" cy="22" r="5" fill="#2DD4A8"/>
+      <text x="32" y="26" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Compaction Inflection Finder</text>
+      <text x="32" y="47" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">Crosses --compact-threshold (80k) · est. USD saved</text>
+    </g>
+
+    <g transform="translate(18, 200)">
+      <rect x="0" y="0" width="392" height="62" rx="10" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <circle cx="18" cy="22" r="5" fill="#F0B429"/>
+      <text x="32" y="26" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Retry-Loop &amp; Tool-Bloat Ranker</text>
+      <text x="32" y="47" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">Flags &gt;= 3x consecutive identical tool calls</text>
+    </g>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="856" y1="241" x2="908" y2="241" stroke="#2DD4A8" stroke-width="2.2"
+        marker-end="url(#arrow-mint-arch-dark)"/>
+
+  <!-- Stage 3: Output Surfaces -->
+  <g transform="translate(918, 102)">
+    <rect x="0" y="0" width="320" height="278" rx="14"
+          fill="#10141C" stroke="#323E52" stroke-width="1.3"/>
+    <rect x="0" y="0" width="320" height="38" rx="14" fill="#0E2233"/>
+    <rect x="0" y="24" width="320" height="14" fill="#0E2233"/>
+    <line x1="0" y1="38" x2="320" y2="38" stroke="#1E4B6E" stroke-width="1"/>
+    <text x="18" y="24" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700"
+          letter-spacing="1" fill="#38BDF8">3 · DETERMINISTIC OUTPUTS</text>
+
+    <g transform="translate(18, 56)">
+      <rect x="0" y="0" width="284" height="58" rx="8" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <text x="14" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E6EDF5">Terminal &amp; --markdown</text>
+      <text x="14" y="42" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">Human-readable burn &amp; savings report</text>
+    </g>
+    <g transform="translate(18, 124)">
+      <rect x="0" y="0" width="284" height="58" rx="8" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <text x="14" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#E6EDF5">Structured --json</text>
+      <text x="14" y="42" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">CI budgets, dashboards &amp; diff scripts</text>
+    </g>
+    <g transform="translate(18, 192)">
+      <rect x="0" y="0" width="284" height="68" rx="8" fill="#131822" stroke="#222A38" stroke-width="1"/>
+      <text x="14" y="22" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#38BDF8">MCP Server (stdio)</text>
+      <text x="14" y="41" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8B97A8">analyze_transcripts</text>
+      <text x="14" y="57" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8B97A8">forensics_about · JSON-RPC 2.0</text>
+    </g>
+  </g>
+
+  <!-- Footer Guarantee Bar -->
+  <g transform="translate(42, 396)">
+    <text x="0" y="18" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#64748B">GUARANTEE:</text>
+    <text x="90" y="18" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#8B97A8">Never mutates transcripts · No API keys read · No telemetry · Exit 0 on empty dirs, Exit 2 on invalid path</text>
+  </g>
+</svg>

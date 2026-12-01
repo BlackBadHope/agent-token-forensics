@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="agent-token-forensics — Integrity Harness">
+  <title>agent-token-forensics — Integrity Harness</title>
+  <desc>Read-only JSONL token, prompt-cache cliff, compaction inflection, and retry-loop forensics.</desc>
+  <defs>
+    <linearGradient id="hero-banner-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D13"/>
+      <stop offset="55%" stop-color="#0D1726"/>
+      <stop offset="100%" stop-color="#0A201B"/>
+    </linearGradient>
+    <radialGradient id="glow-banner-dark" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2DD4A8" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2DD4A8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots-banner-dark" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#1E293B" opacity="0.65"/>
+    </pattern>
+    <marker id="arrow-banner-dark" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrow-mint-banner-dark" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2DD4A8"/>
+    </marker>
+  </defs>
+  <rect x="0.6" y="0.6" width="1278.8" height="338.8" rx="18"
+        fill="url(#hero-banner-dark)" stroke="#263042" stroke-width="1.2"/>
+  <rect x="1.5" y="1.5" width="1277.0" height="337.0" rx="17"
+        fill="url(#dots-banner-dark)"/>
+  <!-- 4-Arc Integrity Crest + Cache-Cliff Waveform -->
+  <g transform="translate(146, 170)">
+    <circle cx="0" cy="0" r="112" fill="url(#glow-banner-dark)"/>
+    <circle cx="0" cy="0" r="80" fill="none" stroke="#334155"
+            stroke-width="1.2" stroke-dasharray="3 5" opacity="0.8"/>
+    <circle cx="0" cy="0" r="56" fill="#0B141D" stroke="#323E52" stroke-width="1.2"/>
+
+    <!-- Top-Right: Cobalt #58A6FF -->
+    <path d="M 12 -67 A 68 68 0 0 1 67 -12" fill="none" stroke="#58A6FF"
+          stroke-width="11.5" stroke-linecap="round" opacity="0.85"/>
+    <!-- Bottom-Right: Amber-Gold #F0B429 -->
+    <path d="M 67 12 A 68 68 0 0 1 12 67" fill="none" stroke="#F0B429"
+          stroke-width="11.5" stroke-linecap="round" opacity="0.85"/>
+    <!-- Bottom-Left: Violet #A78BFA -->
+    <path d="M -12 67 A 68 68 0 0 1 -67 12" fill="none" stroke="#A78BFA"
+          stroke-width="11.5" stroke-linecap="round" opacity="0.85"/>
+    <!-- Top-Left: Phosphor-Mint #2DD4A8 (Signature Active Arc) -->
+    <path d="M -67 -12 A 68 68 0 0 1 -12 -67" fill="none" stroke="#2DD4A8"
+          stroke-width="13" stroke-linecap="round"/>
+
+    <!-- Centerpiece: Cache-cliff pulse bars & drop line -->
+    <line x1="-34" y1="22" x2="34" y2="22" stroke="#323E52" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="-29" y="-12" width="7" height="34" rx="2.5" fill="#2DD4A8" opacity="0.95"/>
+    <rect x="-18" y="-22" width="7" height="44" rx="2.5" fill="#2DD4A8"/>
+    <rect x="-7" y="-27" width="7" height="49" rx="2.5" fill="#38BDF8"/>
+    <!-- Cache-bust cliff drop -->
+    <rect x="4" y="3" width="7" height="19" rx="2.5" fill="#F0B429"/>
+    <rect x="15" y="10" width="7" height="12" rx="2.5" fill="#F87171"/>
+    <rect x="26" y="-4" width="7" height="26" rx="2.5" fill="#38BDF8" opacity="0.85"/>
+    <!-- Telemetry cliff trace -->
+    <polyline points="-25,-14 -14,-24 -3,-29 8,1 19,8 30,-6"
+              fill="none" stroke="#F8FAFC" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-3" cy="-29" r="3" fill="#38BDF8"/>
+    <circle cx="19" cy="8" r="3.2" fill="#F87171"/>
+  </g>
+  <!-- Right Content Column -->
+  <g transform="translate(290, 56)">
+    <rect x="0" y="0" width="330" height="28" rx="14"
+          fill="#0D2621" stroke="#1F5C4D" stroke-width="1"/>
+    <text x="16" y="18.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700"
+          letter-spacing="1.4" fill="#2DD4A8">INTEGRITY HARNESS · TELEMETRY</text>
+
+    <text x="0" y="84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="800"
+          letter-spacing="-0.8" fill="#F8FAFC">agent-token-forensics</text>
+
+    <rect x="526" y="54" width="76" height="30" rx="8"
+          fill="#0E2233" stroke="#1E4B6E" stroke-width="1"/>
+    <text x="564" y="73.5" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13"
+          font-weight="700" fill="#38BDF8">v0.1.1</text>
+
+    <text x="0" y="126" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19.5" font-weight="500"
+          fill="#8B97A8">Pinpoint the exact turns where autonomous coding agents bust prompt caches,</text>
+    <text x="0" y="154" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19.5" font-weight="500"
+          fill="#8B97A8">miss compaction inflections, or burn quota in identical tool-retry loops.</text>
+  </g>
+  <g transform="translate(290, 256)">
+    <rect x="0" y="0" width="250" height="34" rx="8" fill="#111A24" stroke="#263548" stroke-width="1"/>
+    <circle cx="15" cy="17" r="4" fill="#2DD4A8"/>
+    <text x="27" y="21.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#E6EDF5">Python 3.10+ stdlib · 0 deps</text>
+  </g>
+  <g transform="translate(552, 256)">
+    <rect x="0" y="0" width="159" height="34" rx="8" fill="#111A24" stroke="#263548" stroke-width="1"/>
+    <circle cx="15" cy="17" r="4" fill="#38BDF8"/>
+    <text x="27" y="21.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#E6EDF5">39 tests passing</text>
+  </g>
+  <g transform="translate(723, 256)">
+    <rect x="0" y="0" width="190" height="34" rx="8" fill="#111A24" stroke="#263548" stroke-width="1"/>
+    <circle cx="15" cy="17" r="4" fill="#F0B429"/>
+    <text x="27" y="21.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#E6EDF5">0 network · 0 writes</text>
+  </g>
+  <g transform="translate(925, 256)">
+    <rect x="0" y="0" width="182" height="34" rx="8" fill="#111A24" stroke="#263548" stroke-width="1"/>
+    <circle cx="15" cy="17" r="4" fill="#8B97A8"/>
+    <text x="27" y="21.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#E6EDF5">Win / Linux / macOS</text>
+  </g>
+</svg>

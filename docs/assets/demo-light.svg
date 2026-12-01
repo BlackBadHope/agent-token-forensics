@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="agent-token-forensics Live Terminal Output">
+  <title>agent-token-forensics Live Terminal Output</title>
+  <desc>Verified CLI output from agent-token-forensics analyze --demo.</desc>
+  <defs>
+    <linearGradient id="hero-demo-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F6F9FC"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
+    </linearGradient>
+    <radialGradient id="glow-demo-light" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2DD4A8" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2DD4A8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots-demo-light" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#CBD5E1" opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-demo-light" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arrow-mint-demo-light" viewBox="0 0 10 10" refX="8.5" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F9D7A"/>
+    </marker>
+  </defs>
+  <rect x="0.6" y="0.6" width="1278.8" height="378.8" rx="18"
+        fill="url(#hero-demo-light)" stroke="#D0D7DE" stroke-width="1.2"/>
+  <rect x="1.5" y="1.5" width="1277.0" height="377.0" rx="17"
+        fill="url(#dots-demo-light)"/>
+  <!-- Terminal Window Frame -->
+  <rect x="34" y="28" width="1212" height="324" rx="14"
+        fill="#0F172A" stroke="#334155" stroke-width="1.3"/>
+  <rect x="34" y="28" width="1212" height="38" rx="14" fill="#1E293B"/>
+  <rect x="34" y="52" width="1212" height="14" fill="#1E293B"/>
+  <line x1="34" y1="66" x2="1246" y2="66" stroke="#334155" stroke-width="1"/>
+
+  <!-- Traffic lights + title -->
+  <circle cx="58" cy="47" r="5.5" fill="#EF4444"/>
+  <circle cx="76" cy="47" r="5.5" fill="#F0B429"/>
+  <circle cx="94" cy="47" r="5.5" fill="#2DD4A8"/>
+  <text x="640" y="51" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12"
+        font-weight="600" fill="#94A3B8">agent-token-forensics — verified CLI capture (v0.1.1)</text>
+  <text x="58" y="104" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700" fill="#2DD4A8">$ agent-token-forensics analyze --demo</text>
+  <text x="58" y="122" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="400" fill="#94A3B8">[demo] Analyzing built-in sample transcript. Pass a JSONL path or run without --demo to scan local logs.</text>
+  <text x="58" y="140" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700" fill="#38BDF8">=== Agent Token &amp; Quota Burn Forensics ===</text>
+  <text x="58" y="158" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="400" fill="#F8FAFC">Files: 1 | Turns: 7 | Est. Cost: $0.5214</text>
+  <text x="58" y="176" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="400" fill="#E2E8F0">Context Tokens: 410,300 (cache_read=306,000, uncached=55,700, hit_ratio=74.6%)</text>
+  <text x="58" y="194" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="400" fill="#E2E8F0">Output Tokens: 5,350</text>
+  <text x="58" y="212" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700" fill="#2DD4A8">Estimated Compaction Savings (threshold=80,000): 17.6% (~$0.0359)</text>
+  <text x="58" y="230" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700" fill="#F0B429">Cache Busts Detected: 1 | Retry Loops: 1</text>
+  <text x="58" y="258" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700" fill="#38BDF8">Compaction Inflection Points:</text>
+  <text x="58" y="276" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="400" fill="#E2E8F0">  - &lt;built-in-demo-session.jsonl&gt;: compact after turn 6 (ctx=90,000, tail=1 turns, saveable=72,200 tok)</text>
+  <text x="58" y="304" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700" fill="#F87171">Retry Loops Detected:</text>
+  <text x="58" y="322" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="400" fill="#FDE68A">  - &lt;built-in-demo-session.jsonl&gt; turn 3: 4x repeated ['Bash']</text>
+</svg>

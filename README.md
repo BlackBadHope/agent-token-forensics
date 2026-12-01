@@ -1,26 +1,49 @@
-# agent-token-forensics
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner-light.svg" alt="agent-token-forensics — Integrity Harness" width="100%">
+  </picture>
+</p>
 
-[![CI](https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/agent-token-forensics.svg)](https://pypi.org/project/agent-token-forensics/)
-[![Glama MCP Server](https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics/badge)](https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics)
+<p align="center">
+  <a href="https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml"><img src="https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/agent-token-forensics/"><img src="https://img.shields.io/pypi/v/agent-token-forensics.svg" alt="PyPI"></a>
+  <a href="https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics"><img src="https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics/badge" alt="Glama MCP Server"></a>
+  <img src="docs/assets/badge-python.svg" alt="Python 3.10+">
+  <img src="docs/assets/badge-deps.svg" alt="0 stdlib deps">
+  <img src="docs/assets/badge-tests.svg" alt="39 tests passing">
+  <img src="docs/assets/badge-platforms.svg" alt="Win / Linux / macOS">
+  <a href="LICENSE"><img src="docs/assets/badge-license.svg" alt="MIT License"></a>
+</p>
 
-**Read-only JSONL token, prompt-cache, compaction-point, and retry-loop forensics for autonomous AI coding agents** (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity).
-
-Long agent sessions silently burn 30–55% of their quota on uncompacted context tails, broken prompt caches, and identical retry loops. `agent-token-forensics` inspects your local JSONL transcripts **strictly read-only** with **zero external dependencies** (pure Python 3.10+ stdlib, zero network calls) and pinpoints the exact turns costing you money.
-
-- **Multi-vendor JSONL schema support:** Claude Code / Anthropic (`usage.input_tokens`, `cache_read_input_tokens`), OpenAI / Codex / Cursor (`prompt_tokens`, `prompt_tokens_details.cached_tokens`), Gemini (`usageMetadata`), and Antigravity flat transcripts.
-- **Compaction inflection finder:** identifies the exact turn where context crosses `--compact-threshold` (default `80 000` tokens) and estimates realistic token & USD savings from compacting there.
-- **Prompt-cache bust detector:** catches turns where a warm cache (`>=70%` hit ratio) suddenly collapses (`<30%`).
-- **Retry-loop & tool-bloat forensics:** flags `>=3` consecutive identical tool invocations and ranks tools by attributed token burn.
+<p align="center">
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#live-demo">Live Demo</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#cli-reference">CLI &amp; Flags</a> ·
+  <a href="#mcp-server-stdio">MCP Server</a> ·
+  <a href="#troubleshooting--clean-uninstall">Troubleshooting</a> ·
+  <a href="#integrity-harness-ecosystem">Ecosystem</a>
+</p>
 
 ---
 
-## 10-Second Install & Zero-Install Run (Live on PyPI)
+Long autonomous coding sessions silently burn **30–55% of their quota** on uncompacted context tails, broken prompt caches, and identical tool-retry loops. `agent-token-forensics` scans your local JSONL transcripts **strictly read-only** using pure Python 3.10+ stdlib (**zero dependencies, zero network calls, zero disk writes**) and pinpoints the exact turns draining your budget.
+
+> [!NOTE]
+> **Zero-arg UX:** Run `agent-token-forensics analyze` with no path to auto-discover recent local transcripts (`~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`), or run `agent-token-forensics analyze --demo` to preview the built-in sample transcript immediately.
+
+---
+
+## Quick Start
+
+Live on PyPI as `agent-token-forensics`. Choose `uvx`, `pipx`, `pip` in a `.venv`, or zero-install from source.
 
 ### Linux / macOS (`bash`)
 
 ```bash
 # Option 1: Zero-Install Ephemeral Run via uvx (recommended)
+uvx agent-token-forensics analyze --demo
 uvx agent-token-forensics analyze ./transcripts --markdown
 
 # Option 2: Isolated CLI Install via pipx (PEP 668 safe)
@@ -28,7 +51,7 @@ pipx install agent-token-forensics
 agent-token-forensics analyze ./transcripts --markdown
 agent-token-forensics analyze ./session.jsonl --json
 
-# Option 3: Isolated .venv
+# Option 3: Isolated .venv via pip
 python3 -m venv .venv
 .venv/bin/python -m pip install agent-token-forensics
 .venv/bin/agent-token-forensics analyze ./transcripts --markdown
@@ -38,12 +61,70 @@ python3 -m venv .venv
 
 ```powershell
 # Option 1: Zero-Install Ephemeral Run via uvx
+uvx agent-token-forensics analyze --demo
 uvx agent-token-forensics analyze .\transcripts --markdown
 
-# Option 2: Isolated CLI Install via pipx or .venv
+# Option 2: Isolated CLI Install via pipx
 pipx install agent-token-forensics
 agent-token-forensics analyze .\transcripts --markdown
+
+# Option 3: Isolated .venv via pip
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install agent-token-forensics
+.\.venv\Scripts\agent-token-forensics.exe analyze .\transcripts --markdown
 ```
+
+---
+
+## Live Demo
+
+Verified output from `agent-token-forensics analyze --demo` (`v0.1.1`):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
+    <img src="docs/assets/demo-light.svg" alt="agent-token-forensics verified CLI demo output" width="100%">
+  </picture>
+</p>
+
+---
+
+## Architecture
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+    <img src="docs/assets/architecture-light.svg" alt="agent-token-forensics read-only offline pipeline architecture" width="100%">
+  </picture>
+</p>
+
+### What It Detects
+
+| Signal | Mechanism | Default Threshold |
+| :--- | :--- | :--- |
+| **Multi-Vendor JSONL Schemas** | Parses Claude Code / Anthropic (`usage.input_tokens`, `cache_read_input_tokens`), OpenAI / Codex / Cursor (`prompt_tokens`, `prompt_tokens_details.cached_tokens`), Gemini (`usageMetadata`), and Antigravity flat transcripts. | Auto-detected per line |
+| **Compaction Inflection Finder** | Identifies the exact turn where context crosses `--compact-threshold` and estimates realistic token & USD savings from compacting to `--post-compact-target`. | `80,000` tokens |
+| **Prompt-Cache Bust Detector** | Catches turns where a warm prompt cache (`>=70%` hit ratio) suddenly collapses (`<30%`), exposing silent prefix mutations or idle TTL evictions. | `>=70% -> <30%` |
+| **Retry-Loop & Tool-Bloat Forensics** | Flags consecutive identical tool invocations and ranks tools by attributed token burn. | `>=3` consecutive calls (`--loop-threshold`) |
+
+---
+
+## CLI Reference
+
+```text
+agent-token-forensics analyze [paths ...] [--demo]
+                              [--compact-threshold N]
+                              [--post-compact-target N]
+                              [--loop-threshold N]
+                              [--json | --markdown]
+
+agent-token-forensics mcp-serve
+```
+
+- **Omit `paths`:** auto-discovers recent local JSONL sessions (`~/.claude`, `~/.codex`, `~/.cursor`, `~/.gemini`).
+- **`--demo`:** runs the built-in sample transcript so you can verify output before scanning local logs.
+- **`--json` / `--markdown`:** emit machine-readable JSON for CI budgets or clean Markdown summary tables.
+- **`mcp-serve`:** starts the strictly read-only JSON-RPC 2.0 MCP server over `stdio`.
 
 ---
 
@@ -77,7 +158,7 @@ agent-token-forensics mcp-serve
 }
 ```
 
-Or if installed from source into your environment (or via `uvx --from git+https://github.com/BlackBadHope/agent-token-forensics`):
+Or if installed from PyPI / source into your environment (or via `uvx --from git+https://github.com/BlackBadHope/agent-token-forensics`):
 
 ```json
 {
@@ -135,20 +216,36 @@ Remove-Item -Recurse -Force ".\agent-token-forensics" -ErrorAction SilentlyConti
 
 ---
 
-## Full Production Suite, Bundles & Cloud Control Plane
+## Development & Verification
+
+```bash
+ruff check agent_token_forensics agent_token_forensics_cli.py tests agensi-skill
+python -m pytest -q
+# or unittest:
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+---
+
+## Full Production Suite & Bundles
 
 - **Cloud Control Plane (Hybrid SaaS):** [integrityharness.dev](https://integrityharness.dev) — SHA-256 Cloud Witness notarization, central multi-host Killswitch API, and team license management.
 - **1-Click MCP Skills & Paid Packs (Agensi Storefront):** [agensi.io/r/BLACKHOPE](https://www.agensi.io/r/BLACKHOPE)
   - **Production Agent Reliability Suite ($35, Save 19%):** [Evidence-Budget Test & Monitor Gate + Zero-LLM Swarm Heartbeat & Orthogonal Consensus](https://www.agensi.io/bundles/production-agent-reliability-suite)
   - **Master All-Access Agent Governance Bundle ($79, Save 48% off $151):** [All 4 Paid Governance Packs (Evidence Gate + Swarm Consensus + Uroboros Ops-Route Audit + Cross-Host pwsh 7 / Linux Safety Suite)](https://www.agensi.io/bundles/master-all-access-agent-governance-bundle)
-- **Free OS Process-Tree Killswitch:** [BlackBadHope/agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)
 
-## Development & Verification
+---
 
-```bash
-ruff check agent_token_forensics agent_token_forensics_cli.py tests agensi-skill
-python -m unittest discover -s tests -p "test_*.py" -v
-```
+## Integrity Harness Ecosystem
+
+| Repository | Role in the Harness | Stack |
+| :--- | :--- | :--- |
+| [BlackBadHope/agent-killswitch](https://github.com/BlackBadHope/agent-killswitch) | OS process-tree killswitch & runaway execution breaker | Python stdlib · Win32 / POSIX |
+| **[BlackBadHope/agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics)** | **Read-only JSONL token, cache-cliff & retry-loop forensics** | **Python 3.10+ stdlib · MCP** |
+| [BlackBadHope/evidence-gate](https://github.com/BlackBadHope/evidence-gate) | SHA-256 digest-bound test cache & anti-loop monitor gate | Python 3.10+ stdlib · CLI |
+| [BlackBadHope/integrity-platform](https://github.com/BlackBadHope/integrity-platform) | Multi-plane execution firewall, witness ledger & control plane | Go / Python · Hybrid |
+| [BlackBadHope/neon-studio](https://github.com/BlackBadHope/neon-studio) | Multi-stage agent studio & CAS patch rail | TypeScript / Python |
+| [BlackBadHope/integrity-landing](https://github.com/BlackBadHope/integrity-landing) | Public control-plane site & docs ([integrityharness.dev](https://integrityharness.dev)) | Cloudflare Pages |
 
 ## License
 
