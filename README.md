@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hero.jpg" alt="agent-token-forensics" width="100%">
+  <img src="docs/assets/hero.png" alt="agent-token-forensics" width="100%">
 </p>
 
 <h1 align="center">agent-token-forensics</h1>
@@ -8,12 +8,16 @@
 <p align="center">
   <a href="https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml"><img src="https://github.com/BlackBadHope/agent-token-forensics/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://pypi.org/project/agent-token-forensics/"><img src="https://img.shields.io/pypi/v/agent-token-forensics.svg" alt="PyPI"></a>
-  <a href="https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics"><img src="https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics/badge" alt="Glama MCP Server"></a>
+  
   <img src="docs/assets/badge-python.svg" alt="Python 3.10+">
   <img src="docs/assets/badge-deps.svg" alt="0 stdlib deps">
   <img src="docs/assets/badge-tests.svg" alt="39 tests passing">
   <img src="docs/assets/badge-platforms.svg" alt="Win / Linux / macOS">
   <a href="LICENSE"><img src="docs/assets/badge-license.svg" alt="MIT License"></a>
+</p>
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics"><img src="https://glama.ai/mcp/servers/@BlackBadHope/agent-token-forensics/badge" alt="Glama MCP Server"></a>
 </p>
 
 <p align="center">
