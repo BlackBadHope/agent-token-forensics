@@ -273,3 +273,5 @@ python -m unittest discover -s tests -p "test_*.py" -v
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+<!-- mcp-name: io.github.BlackBadHope/agent-token-forensics -->

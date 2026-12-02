@@ -3,7 +3,7 @@
   "name": "io.github.BlackBadHope/agent-token-forensics",
   "title": "Agent Token Forensics",
   "description": "Read-only JSONL token, prompt-cache, compaction, and retry-loop forensics for AI coding agents.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://github.com/BlackBadHope/agent-token-forensics",
   "repository": {
     "url": "https://github.com/BlackBadHope/agent-token-forensics",
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "agent-token-forensics",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "runtimeHint": "python",
       "runtimeArguments": [
         {
