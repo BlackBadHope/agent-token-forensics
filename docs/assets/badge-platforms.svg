@@ -1,13 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="198" height="22" viewBox="0 0 198 22" role="img" aria-label="os: win · linux · macos">
+<svg xmlns="http://www.w3.org/2000/svg" width="194" height="24" viewBox="0 0 194 24" role="img" aria-label="os: win · linux · macos">
   <title>os: win · linux · macos</title>
-  <desc>os win · linux · macos</desc>
-  <clipPath id="r"><rect width="198" height="22" rx="5" fill="#fff"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="44" height="22" fill="#1E293B"/>
-    <rect x="44" width="154" height="22" fill="#334155"/>
+  <clipPath id="r-atf-os"><rect width="194" height="24" rx="6" fill="#fff"/></clipPath>
+  <g clip-path="url(#r-atf-os)">
+    <rect width="36" height="24" fill="#161b22"/>
+    <rect x="36" width="158" height="24" fill="#1c2128"/>
+    <line x1="36" y1="0" x2="36" y2="24" stroke="#30363d" stroke-width="1"/>
   </g>
-  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
-    <text x="22.0" y="15" fill="#E2E8F0">os</text>
-    <text x="121.0" y="15" fill="#F8FAFC">win · linux · macos</text>
+  <rect x="0.5" y="0.5" width="193" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" text-anchor="middle">
+    <text x="18.0" y="16" fill="#9198a1">os</text>
+    <text x="115.0" y="16" fill="#f0f6fc">win · linux · macos</text>
   </g>
 </svg>

@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/assets/hero.png" alt="agent-token-forensics" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg">
+    <img src="docs/assets/hero-light.svg" alt="agent-token-forensics" width="100%">
+  </picture>
 </p>
 
 <h1 align="center">agent-token-forensics</h1>
@@ -102,6 +106,7 @@ Verified output from `agent-token-forensics analyze --demo` (`v0.1.1`):
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/demo-light.svg">
     <img src="docs/assets/demo-light.svg" alt="agent-token-forensics verified CLI demo output" width="100%">
   </picture>
 </p>
@@ -113,6 +118,7 @@ Verified output from `agent-token-forensics analyze --demo` (`v0.1.1`):
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.svg">
     <img src="docs/assets/architecture-light.svg" alt="agent-token-forensics read-only offline pipeline architecture" width="100%">
   </picture>
 </p>

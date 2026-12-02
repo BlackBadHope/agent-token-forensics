@@ -1,13 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="112" height="22" viewBox="0 0 112 22" role="img" aria-label="license: MIT">
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="24" viewBox="0 0 110 24" role="img" aria-label="license: MIT">
   <title>license: MIT</title>
-  <desc>license MIT</desc>
-  <clipPath id="r"><rect width="112" height="22" rx="5" fill="#fff"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="68" height="22" fill="#1E293B"/>
-    <rect x="68" width="44" height="22" fill="#0F9D7A"/>
+  <clipPath id="r-atf-license"><rect width="110" height="24" rx="6" fill="#fff"/></clipPath>
+  <g clip-path="url(#r-atf-license)">
+    <rect width="66" height="24" fill="#161b22"/>
+    <rect x="66" width="44" height="24" fill="#1c2128"/>
+    <line x1="66" y1="0" x2="66" y2="24" stroke="#30363d" stroke-width="1"/>
   </g>
-  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
-    <text x="34.0" y="15" fill="#E2E8F0">license</text>
-    <text x="90.0" y="15" fill="#FFFFFF">MIT</text>
+  <rect x="0.5" y="0.5" width="109" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
+  <g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" text-anchor="middle">
+    <text x="33.0" y="16" fill="#9198a1">license</text>
+    <text x="88.0" y="16" fill="#d29922">MIT</text>
   </g>
 </svg>
