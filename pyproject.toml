@@ -39,6 +39,7 @@ agent-token-forensics = "agent_token_forensics.cli:main"
 include = ["agent_token_forensics*"]
 
 [tool.ruff]
+extend-exclude = ["docs/assets"]
 target-version = "py310"
 line-length = 120
 
