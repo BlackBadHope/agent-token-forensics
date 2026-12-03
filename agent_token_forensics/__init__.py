@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 
 from agent_token_forensics.analyzer import (
     DEFAULT_PRICING_PER_M,

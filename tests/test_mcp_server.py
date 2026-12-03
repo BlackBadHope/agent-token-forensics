@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,13 +12,16 @@ import unittest
 from pathlib import Path
 
 from agent_token_forensics import __version__
+from agent_token_forensics.cli import _configure_utf8_stdio as cli_configure_utf8
 from agent_token_forensics.mcp_server import (
+    ENV_ALLOWED_ROOTS,
     INVALID_PARAMS,
     INVALID_REQUEST,
     METHOD_NOT_FOUND,
     PARSE_ERROR,
     handle_line,
     handle_request,
+    resolve_allowed_roots,
     run_stdio,
 )
 
@@ -152,7 +156,8 @@ class TestMcpServerProtocol(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             transcript = _write_synthetic_transcript(Path(tmp) / "session.jsonl")
 
-            # JSON format
+            # JSON format (explicit allowed root)
+            allowed = (Path(tmp).resolve(),)
             resp_json = handle_request(
                 {
                     "jsonrpc": "2.0",
@@ -167,7 +172,8 @@ class TestMcpServerProtocol(unittest.TestCase):
                             "output_format": "json",
                         },
                     },
-                }
+                },
+                allowed_roots=allowed,
             )
             assert resp_json is not None
             self.assertFalse(resp_json["result"]["isError"])
@@ -194,7 +200,8 @@ class TestMcpServerProtocol(unittest.TestCase):
                         "name": "analyze_transcripts",
                         "arguments": {"path": str(tmp), "output_format": "markdown"},
                     },
-                }
+                },
+                allowed_roots=allowed,
             )
             assert resp_md is not None
             self.assertFalse(resp_md["result"]["isError"])
@@ -203,7 +210,7 @@ class TestMcpServerProtocol(unittest.TestCase):
             self.assertIn("| Model turns | 4 |", md_text)
             self.assertIn("| Cache bust events | 1 |", md_text)
 
-            # Missing path returns clean isError=True tool result
+            # Missing path inside allowed root returns clean isError=True tool result
             missing = str(Path(tmp) / "does_not_exist.jsonl")
             resp_missing = handle_request(
                 {
@@ -211,7 +218,8 @@ class TestMcpServerProtocol(unittest.TestCase):
                     "id": 12,
                     "method": "tools/call",
                     "params": {"name": "analyze_transcripts", "arguments": {"path": missing}},
-                }
+                },
+                allowed_roots=allowed,
             )
             assert resp_missing is not None
             self.assertTrue(resp_missing["result"]["isError"])
@@ -275,6 +283,102 @@ class TestMcpServerProtocol(unittest.TestCase):
         self.assertEqual(json.loads(lines[0])["id"], 1)
         self.assertEqual(json.loads(lines[1])["id"], 2)
 
+    def test_mcp_allowlist_anti_oracle_and_resource_caps(self) -> None:
+        with tempfile.TemporaryDirectory() as allowed_dir, tempfile.TemporaryDirectory() as outside_dir:
+            allowed_root = Path(allowed_dir).resolve()
+            outside_existing = _write_synthetic_transcript(Path(outside_dir) / "secret.jsonl")
+            outside_missing = Path(outside_dir) / "definitely_missing.jsonl"
+
+            # Outside paths (both existing and missing) must return IDENTICAL error (zero existence oracle)
+            resp_exist = handle_request(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 20,
+                    "method": "tools/call",
+                    "params": {"name": "analyze_transcripts", "arguments": {"path": str(outside_existing)}},
+                },
+                allowed_roots=(allowed_root,),
+            )
+            resp_miss = handle_request(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 21,
+                    "method": "tools/call",
+                    "params": {"name": "analyze_transcripts", "arguments": {"path": str(outside_missing)}},
+                },
+                allowed_roots=(allowed_root,),
+            )
+            assert resp_exist is not None and resp_miss is not None
+            self.assertTrue(resp_exist["result"]["isError"])
+            self.assertTrue(resp_miss["result"]["isError"])
+            self.assertEqual(
+                resp_exist["result"]["content"][0]["text"],
+                resp_miss["result"]["content"][0]["text"],
+            )
+            self.assertIn("outside allowed transcript roots", resp_exist["result"]["content"][0]["text"])
+
+            # Default roots include ~/.claude, ~/.codex, ~/.cursor, ~/.gemini + env var
+            prev = os.environ.get(ENV_ALLOWED_ROOTS)
+            os.environ[ENV_ALLOWED_ROOTS] = str(allowed_root)
+            try:
+                roots = resolve_allowed_roots()
+                self.assertIn(allowed_root, roots)
+                for folder in (".claude", ".codex", ".cursor", ".gemini"):
+                    self.assertIn((Path.home() / folder).resolve(), roots)
+            finally:
+                if prev is None:
+                    os.environ.pop(ENV_ALLOWED_ROOTS, None)
+                else:
+                    os.environ[ENV_ALLOWED_ROOTS] = prev
+
+            # File-count cap enforced
+            _write_synthetic_transcript(allowed_root / "a.jsonl")
+            _write_synthetic_transcript(allowed_root / "b.jsonl")
+            _write_synthetic_transcript(allowed_root / "c.jsonl")
+            resp_max_files = handle_request(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 22,
+                    "method": "tools/call",
+                    "params": {"name": "analyze_transcripts", "arguments": {"path": str(allowed_root)}},
+                },
+                allowed_roots=(allowed_root,),
+                max_files=2,
+            )
+            assert resp_max_files is not None
+            self.assertTrue(resp_max_files["result"]["isError"])
+            self.assertIn("max_files", resp_max_files["result"]["content"][0]["text"])
+
+            # Byte-size cap enforced
+            resp_max_bytes = handle_request(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 23,
+                    "method": "tools/call",
+                    "params": {"name": "analyze_transcripts", "arguments": {"path": str(allowed_root / "a.jsonl")}},
+                },
+                allowed_roots=(allowed_root,),
+                max_total_bytes=64,
+            )
+            assert resp_max_bytes is not None
+            self.assertTrue(resp_max_bytes["result"]["isError"])
+            self.assertIn("max_total_bytes", resp_max_bytes["result"]["content"][0]["text"])
+
+    def test_utf8_stdio_reconfigure_is_safe(self) -> None:
+        raw_buf = io.BytesIO()
+        wrapper = io.TextIOWrapper(raw_buf, encoding="cp1251", errors="strict")
+        orig_stdout = sys.stdout
+        try:
+            sys.stdout = wrapper
+            cli_configure_utf8()
+            sys.stdout.write("Tokens: \u2192 \u2713 \u2014 OK\n")
+            sys.stdout.flush()
+        finally:
+            sys.stdout = orig_stdout
+        decoded = raw_buf.getvalue().decode("utf-8")
+        self.assertIn("\u2192", decoded)
+        self.assertIn("\u2713", decoded)
+
 
 class TestMcpServerSubprocessE2E(unittest.TestCase):
     def _run_mcp_session(self, cmd: list[str], transcript: Path) -> list[dict[str, object]]:
@@ -315,7 +419,7 @@ class TestMcpServerSubprocessE2E(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             transcript = _write_synthetic_transcript(Path(tmp) / "e2e.jsonl")
             responses = self._run_mcp_session(
-                [sys.executable, "-m", "agent_token_forensics.mcp_server"],
+                [sys.executable, "-m", "agent_token_forensics.mcp_server", "--allow-root", tmp],
                 transcript,
             )
             self.assertEqual([r["id"] for r in responses], [1, 2, 3, 4, 5])
@@ -329,7 +433,7 @@ class TestMcpServerSubprocessE2E(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             transcript = _write_synthetic_transcript(Path(tmp) / "shim_e2e.jsonl")
             responses = self._run_mcp_session(
-                [sys.executable, str(CLI_SHIM), "mcp-serve"],
+                [sys.executable, str(CLI_SHIM), "mcp-serve", "--allow-root", tmp],
                 transcript,
             )
             self.assertEqual([r["id"] for r in responses], [1, 2, 3, 4, 5])

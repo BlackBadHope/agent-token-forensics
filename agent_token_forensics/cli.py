@@ -47,6 +47,17 @@ def build_demo_turns() -> list[TurnRecord]:
     ]
 
 
+def _configure_utf8_stdio() -> None:
+    """Ensure stdout/stderr use UTF-8 with replacement so cp1251/cp1252 Windows consoles never crash."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfig = getattr(stream, "reconfigure", None)
+        if callable(reconfig):
+            try:
+                reconfig(encoding="utf-8", errors="replace")
+            except (OSError, ValueError, AttributeError):
+                pass
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agent-token-forensics",
@@ -64,22 +75,35 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--loop-threshold", type=int, default=3)
     pa.add_argument("--json", action="store_true", help="Emit JSON output.")
     pa.add_argument("--markdown", action="store_true", help="Emit Markdown summary table.")
-    sub.add_parser(
+    pm = sub.add_parser(
         "mcp-serve",
         help="Run the strictly read-only MCP JSON-RPC 2.0 server over stdio.",
     )
+    pm.add_argument(
+        "--allow-root",
+        action="append",
+        default=[],
+        help="Additional allowed transcript root directory for MCP analyze_transcripts (repeatable).",
+    )
+    pm.add_argument("--max-files", type=int, default=None, help="Maximum JSONL files scanned per MCP tool call.")
+    pm.add_argument("--max-bytes", type=int, default=None, help="Maximum cumulative bytes scanned per MCP tool call.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_stdio()
     raw = list(sys.argv[1:] if argv is None else argv)
     if not raw:
         raw = ["analyze"]
     args = build_parser().parse_args(raw)
     if args.cmd == "mcp-serve":
-        from agent_token_forensics.mcp_server import run_stdio
+        from agent_token_forensics.mcp_server import DEFAULT_MAX_FILES, DEFAULT_MAX_TOTAL_BYTES, run_stdio
 
-        return run_stdio()
+        return run_stdio(
+            allowed_roots=args.allow_root,
+            max_files=max(1, args.max_files) if args.max_files is not None else DEFAULT_MAX_FILES,
+            max_total_bytes=max(1, args.max_bytes) if args.max_bytes is not None else DEFAULT_MAX_TOTAL_BYTES,
+        )
     try:
         if args.demo:
             print(

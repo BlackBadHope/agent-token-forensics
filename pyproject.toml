@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-token-forensics"
-version = "0.1.2"
+version = "0.2.0"
 description = "Read-only JSONL token & prompt-cache burn forensics for Claude Code, Codex CLI, Cursor, Gemini, and Antigravity."
 readme = "README.md"
 license = {text = "MIT"}
